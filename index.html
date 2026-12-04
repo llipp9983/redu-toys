@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REDU TOYS</title>
+<meta name="description" content="레두들 스튜디오의 장난감 상자. 레서판다 레두가 만든 게임과 디자인을 꺼내 놀아 봐.">
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#top" aria-label="REDU TOYS 처음으로">
+    <img src="assets/brand/logo-horizontal.webp" alt="REDOODLE 레두들" width="200" height="60">
+    <span class="brand-toys">REDU TOYS</span>
+  </a>
+  <nav class="cats" aria-label="분류">
+    <button type="button" data-cat="GAME">GAME</button>
+    <button type="button" data-cat="DESIGN">DESIGN</button>
+    <button type="button" data-cat="AI">AI</button>
+    <button type="button" data-cat="LIFE">LIFE</button>
+  </nav>
+  <a class="insta" href="https://www.instagram.com/redoodle.studio/" target="_blank" rel="noopener">@redoodle.studio</a>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <img class="st st-a" src="assets/brand/st-play-star.webp" alt="">
+    <img class="st st-b" src="assets/brand/st-pink-heart.webp" alt="">
+    <img class="st st-c" src="assets/brand/st-game-controller.webp" alt="">
+    <img class="st st-d" src="assets/brand/st-sparkle-cluster.webp" alt="">
+    <img class="st st-e" src="assets/brand/st-doodle-pencil.webp" alt="">
+    <div class="box">
+      <div class="box-lid" aria-hidden="true"></div>
+      <div class="box-window">
+        <img class="box-redu" src="assets/brand/redu-full.webp" alt="노란 후드티를 입은 레서판다 레두" width="560" height="900">
+        <span class="sheen" aria-hidden="true"></span>
+      </div>
+      <div class="box-print">
+        <p class="box-maker">REDOODLE STUDIO</p>
+        <h1><span class="toys">REDU TOYS</span><span class="h1-ko">레두의 장난감 상자</span></h1>
+        <p class="box-copy">장난꾸러기 레서판다 레두가 만든 게임과 디자인이 들어 있어요. 꺼내서 바로 놀아 봐!</p>
+        <ul class="box-facts">
+          <li>레서판다 1마리 포함</li>
+          <li>게임 · 디자인 · AI · 일상</li>
+        </ul>
+        <div class="box-cta">
+          <button type="button" class="btn btn-play" data-open="redu-lab-001">카페 게임 하러 가기</button>
+          <a class="btn btn-ghost" href="#toybox">작업물 구경하기</a>
+        </div>
+      </div>
+      <img class="box-hello" src="assets/brand/lb-hello-sticker.webp" alt="" width="180" height="100">
+    </div>
+  </section>
+
+  <section class="shelf-band" aria-labelledby="shelf-h">
+    <div class="wrap reveal">
+      <h2 id="shelf-h">지금 놀 수 있어요</h2>
+      <p class="sec-sub">누르면 이 페이지 안에서 바로 시작해요. 게임 속 ♪ 버튼을 누르면 음악도 나와요.</p>
+      <div id="shelf" class="shelf"></div>
+    </div>
+  </section>
+
+  <section class="toybox" id="toybox" aria-labelledby="toybox-h">
+    <div class="wrap reveal">
+      <div class="toybox-head">
+        <h2 id="toybox-h">장난감 상자</h2>
+        <div class="tabs" role="group" aria-label="분류로 걸러 보기">
+          <button type="button" data-cat="ALL" aria-pressed="true">전체</button>
+          <button type="button" data-cat="GAME" aria-pressed="false">GAME</button>
+          <button type="button" data-cat="DESIGN" aria-pressed="false">DESIGN</button>
+          <button type="button" data-cat="AI" aria-pressed="false">AI</button>
+          <button type="button" data-cat="LIFE" aria-pressed="false">LIFE</button>
+        </div>
+      </div>
+      <div id="grid" class="grid"></div>
+      <div id="grid-empty" class="empty" hidden>
+        <img src="assets/brand/redu-side.webp" alt="" width="120" height="200">
+        <p><strong>여기는 아직 비어 있어요.</strong><br>레두가 이 분류의 장난감을 열심히 준비하고 있어요. 인스타그램에서 먼저 만나 볼 수 있어요.</p>
+        <a class="btn btn-ghost" href="https://www.instagram.com/redoodle.studio/" target="_blank" rel="noopener">인스타그램 보러 가기</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="about" id="about" aria-labelledby="about-h">
+    <div class="wrap about-in reveal">
+      <div class="figure-spec">
+        <h2 id="about-h">레두를 소개할게</h2>
+        <div class="turn">
+          <figure><img src="assets/brand/redu-front.webp" alt="레두 정면" loading="lazy"><figcaption>앞</figcaption></figure>
+          <figure><img src="assets/brand/redu-side.webp" alt="레두 옆모습" loading="lazy"><figcaption>옆</figcaption></figure>
+          <figure><img src="assets/brand/redu-back.webp" alt="레두 뒷모습" loading="lazy"><figcaption>뒤</figcaption></figure>
+        </div>
+      </div>
+      <div class="about-copy">
+        <p class="about-lead">레두(REDU)는 그리고, 만들고, 노는 걸 좋아하는 장난꾸러기 레서판다예요.</p>
+        <p>게임 · 디자인 · AI · 일상을 오가며 새로운 기술과 창작을 기록해요. 인스타그램에 올린 작업 중 직접 만져 볼 수 있는 것들을 여기 장난감 상자에 모아 두었어요.</p>
+        <div class="intro-rail" tabindex="0" aria-label="레두 소개 카드">
+          <img src="assets/brand/intro-01.webp" alt="레두들 브랜드 소개" loading="lazy">
+          <img src="assets/brand/intro-02.webp" alt="레두는 누구?" loading="lazy">
+          <img src="assets/brand/intro-03.webp" alt="레두가 좋아하는 네 가지" loading="lazy">
+          <img src="assets/brand/intro-04.webp" alt="레두의 일상 소개" loading="lazy">
+          <img src="assets/brand/intro-05.webp" alt="레두들 이름의 의미" loading="lazy">
+          <img src="assets/brand/intro-06.webp" alt="레두와 함께 놀자" loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <img src="assets/brand/logo-main.webp" alt="REDOODLE 레두들" width="220" height="200" loading="lazy">
+  <p class="foot-tag">CREATE · PLAY · SHARE</p>
+  <p><a href="https://www.instagram.com/redoodle.studio/" target="_blank" rel="noopener">인스타그램 @redoodle.studio</a></p>
+  <p class="foot-small">© REDOODLE STUDIO. 레두와 모든 그림의 권리는 레두들 스튜디오에 있어요.</p>
+</footer>
+
+<dialog class="detail" aria-labelledby="d-title">
+  <div class="d-in">
+    <button type="button" class="d-close" aria-label="닫기">닫기</button>
+    <p class="d-meta"></p>
+    <h2 id="d-title"></h2>
+    <p class="d-sum"></p>
+    <div class="d-media"></div>
+    <div class="d-links"></div>
+  </div>
+</dialog>
+
+<div class="play" role="dialog" aria-modal="true" aria-label="게임 플레이" hidden>
+  <div class="play-bar">
+    <strong class="play-title"></strong>
+    <button type="button" class="pb pb-full">전체 화면</button>
+    <a class="pb pb-tab" target="_blank" rel="noopener">새 탭으로 열기</a>
+    <button type="button" class="pb pb-close">닫기</button>
+  </div>
+  <div class="play-stage"></div>
+</div>
+
+<script src="js/site.js"></script>
+</body>
+</html>

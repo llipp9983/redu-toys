@@ -1,0 +1,181 @@
+{
+  // REDU TOYS: renders works.json into the shelf and grid, routes #work-id to a detail or play overlay.
+  // #<id> opens a work (games start playing), #<id>-info opens a game's detail page.
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const dlg = $('dialog.detail'), play = $('.play');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)');
+  const behavior = () => reduce.matches ? 'auto' : 'smooth';
+  let works = [], byId = new Map(), newestId = '';
+  let pushed = false;      // the open overlay added a history entry, so closing goes back
+  let routing = false;     // closing because the hash changed: do not touch history again
+  let returnFocus = null;
+
+  const fmtDate = d => { const [y, m, dd] = d.split('-').map(Number); return `${y}. ${m}. ${dd}.` };
+  const chip = c => `<span class="chip" data-cat="${esc(c)}">${esc(c)}</span>`;
+
+  function card(w, big) {
+    const isGame = w.type === 'game';
+    return `<article class="card" data-id="${esc(w.id)}" data-cat="${esc(w.category)}" tabindex="0" role="button" aria-label="${esc(w.title)} ${isGame ? '플레이하기' : '자세히 보기'}">
+      ${w.id === newestId && !big ? '<img class="c-new" src="assets/brand/lb-new-sticker.webp" alt="새로 올라옴">' : ''}
+      <div class="thumb"><img src="${esc(w.thumb)}" alt="" loading="lazy"></div>
+      <div class="c-body">
+        <p class="c-meta">${chip(w.category)}<span>${esc(w.series)} ${esc(w.no)}</span>${w.badge ? `<span class="c-badge">${esc(w.badge)}</span>` : ''}</p>
+        <h3>${esc(w.title)}</h3>
+        ${big ? `<p class="c-sum">${esc(w.summary)}</p><div class="c-acts"><span class="btn btn-play c-play">지금 플레이</span><a class="c-info" href="#${esc(w.id)}-info">자세히 보기 · 제작 프롬프트</a></div>` : ''}
+      </div>
+    </article>`;
+  }
+
+  function render() {
+    const games = works.filter(w => w.type === 'game');
+    $('#shelf').innerHTML = games.map(w => card(w, true)).join('') +
+      `<div class="card-soon" aria-hidden="true"><img src="assets/brand/redu-side.webp" alt=""><p>다음 장난감 만드는 중</p><span>레두가 새 게임을 조립하고 있어요</span></div>`;
+    $('#grid').innerHTML = works.map(w => card(w, false)).join('');
+  }
+
+  function filter(cat) {
+    let shown = 0;
+    $$('#grid .card').forEach(c => { const on = cat === 'ALL' || c.dataset.cat === cat; c.hidden = !on; if (on) shown++ });
+    $$('.tabs button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.cat === cat)));
+    $('#grid-empty').hidden = shown > 0;
+  }
+
+  function mediaHTML(w) {
+    let h = '';
+    if (w.video) h += `<video src="${esc(w.video)}" controls playsinline preload="metadata" poster="${esc(w.thumb)}"></video>`;
+    if (w.slides?.length) h += `<div class="slides-wrap"><div class="slides" tabindex="0" aria-label="카드 넘겨 보기">${w.slides.map((s, i) => `<img src="${esc(s)}" alt="${esc(w.title)} ${i + 1}번째 카드" loading="lazy">`).join('')}</div>
+      <div class="s-nav"><button type="button" data-step="-1" aria-label="이전 카드">이전</button><button type="button" data-step="1" aria-label="다음 카드">다음</button></div></div>`;
+    if (w.type === 'game') h += `<img class="d-thumb" src="${esc(w.thumb)}" alt="${esc(w.title)} 게임 화면"><button type="button" class="btn btn-play" data-open="${esc(w.id)}">지금 플레이</button>`;
+    return h;
+  }
+
+  function showDetail(w) {
+    teardownPlay();
+    $('.d-meta', dlg).innerHTML = `${chip(w.category)}<span>${esc(w.series)} ${esc(w.no)}</span><span>${esc(fmtDate(w.date))}</span>`;
+    $('#d-title').textContent = w.title;
+    $('.d-sum', dlg).textContent = w.summary;
+    $('.d-media', dlg).innerHTML = mediaHTML(w);
+    $('.d-links', dlg).innerHTML = (w.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('') +
+      `<a class="d-ig" href="${esc(w.instagram)}" target="_blank" rel="noopener">인스타그램에서 보기</a>`;
+    if (!dlg.open) dlg.showModal();
+    dlg.scrollTop = 0;
+  }
+
+  function showPlay(w) {
+    if (dlg.open) { dlg.dataset.silent = '1'; dlg.close() }
+    if (play.hidden) returnFocus = document.activeElement;
+    $('.play-title', play).textContent = w.title;
+    $('.pb-tab', play).href = w.play;
+    const fr = document.createElement('iframe');
+    fr.src = w.play; fr.title = w.title + ' 게임'; fr.allow = 'autoplay; fullscreen';
+    fr.addEventListener('load', () => {     // Escape typed inside the game closes it too (same origin)
+      try { fr.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') closePlay() }) } catch { }
+    });
+    $('.play-stage', play).replaceChildren(fr);
+    play.hidden = false; play.classList.add('on');
+    for (const el of $$('body > header, body > main, body > footer')) el.inert = true;
+    document.documentElement.style.overflow = 'hidden';
+    $('.pb-close', play).focus();
+  }
+
+  function teardownPlay() {                 // removing the iframe stops the game and its audio
+    if (play.hidden) return false;
+    $('.play-stage', play).replaceChildren();
+    play.hidden = true; play.classList.remove('on');
+    for (const el of $$('body > header, body > main, body > footer')) el.inert = false;
+    document.documentElement.style.overflow = '';
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => { });
+    const f = returnFocus; returnFocus = null;
+    if (f && document.contains(f)) f.focus({ preventScroll: true });
+    return true;
+  }
+
+  // leave the overlay's history entry: back if open() pushed one, otherwise just drop the hash
+  function leave() {
+    if (routing) return;
+    if (pushed) { pushed = false; history.back() }
+    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+
+  function closePlay() { if (teardownPlay()) leave() }
+
+  function resolve(id) {
+    if (byId.has(id)) return { w: byId.get(id), info: false };
+    const base = id.replace(/-info$/, '');
+    if (id.endsWith('-info') && byId.has(base)) return { w: byId.get(base), info: true };
+    return null;
+  }
+
+  function show(id) {
+    const r = resolve(id); if (!r) return false;
+    r.w.type === 'game' && !r.info ? showPlay(r.w) : showDetail(r.w);
+    return true;
+  }
+
+  function open(id) {
+    if (!resolve(id)) return false;
+    if (location.hash === '#' + id) return show(id);
+    // switching between overlays replaces the entry, so one back always returns to the page
+    if (pushed) { history.replaceState(null, '', '#' + id); return show(id) }
+    pushed = true; location.hash = id;      // adds a history entry; hashchange → route() shows it
+    return true;
+  }
+
+  function route() {
+    const id = location.hash.slice(1);
+    if (id && resolve(id)) { show(id); return }
+    routing = true;
+    if (dlg.open) { dlg.dataset.silent = '1'; dlg.close() }
+    teardownPlay();
+    routing = false;
+    pushed = false;
+  }
+
+  // events
+  document.addEventListener('click', e => {
+    if (e.target.closest('.c-info')) { e.preventDefault(); open(e.target.closest('.c-info').getAttribute('href').slice(1)); return }
+    const c = e.target.closest('.card'); if (c) { open(c.dataset.id); return }
+    const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return }
+    const cat = e.target.closest('.cats button, .tabs button');
+    if (cat) { filter(cat.dataset.cat); if (cat.closest('.cats')) $('#toybox').scrollIntoView({ behavior: behavior() }) }
+    const step = e.target.closest('.s-nav button');
+    if (step) { const r = $('.slides', dlg); r.scrollBy({ left: Math.sign(+step.dataset.step) * r.clientWidth * .8, behavior: behavior() }) }
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && !play.hidden) { e.preventDefault(); closePlay() }
+    if ((e.key === 'Enter' || e.key === ' ') && e.target.classList?.contains('card')) { e.preventDefault(); open(e.target.dataset.id) }
+    if (dlg.open && (e.key === 'ArrowRight' || e.key === 'ArrowLeft') && $('.slides', dlg)) { const r = $('.slides', dlg); r.scrollBy({ left: (e.key === 'ArrowRight' ? 1 : -1) * r.clientWidth * .8, behavior: behavior() }) }
+  });
+  $('.d-close').addEventListener('click', () => dlg.close());
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });   // backdrop click
+  // close fires as a task, after route()/showPlay() return, so silent closes are marked on the dialog
+  dlg.addEventListener('close', () => { $('.d-media', dlg).innerHTML = ''; if (dlg.dataset.silent) delete dlg.dataset.silent; else leave() });
+  $('.pb-close').addEventListener('click', () => closePlay());
+  $('.pb-full').addEventListener('click', async () => { try { await $('.play-stage iframe')?.requestFullscreen() } catch { } });
+  addEventListener('hashchange', route);
+
+  // header height drives the anchor offset, so headings never land under the sticky header
+  const top = $('.top');
+  const pad = () => document.documentElement.style.scrollPaddingTop = Math.ceil(top.getBoundingClientRect().height + 12) + 'px';
+  const ro = new ResizeObserver(pad); ro.observe(top); pad();
+
+  // one reveal per section as it scrolls in
+  const reveals = $$('.reveal');
+  if ('IntersectionObserver' in window && !reduce.matches) {
+    const io = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('in'); io.unobserve(x.target) } }), { rootMargin: '0px 0px -10% 0px' });
+    reveals.forEach(r => io.observe(r));
+  } else reveals.forEach(r => r.classList.add('in'));
+
+  const ready = fetch('data/works.json').then(r => { if (!r.ok) throw new Error('works.json ' + r.status); return r.json() }).then(list => {
+    works = list.slice().sort((a, b) => b.date.localeCompare(a.date));
+    byId = new Map(works.map(w => [w.id, w]));
+    newestId = works[0]?.id || '';
+    render(); filter('ALL'); route();
+  }).catch(err => {
+    $('#grid').innerHTML = `<p class="empty">작업물 목록을 불러오지 못했어요. 페이지를 새로 고쳐 주세요. (${esc(err.message)})</p>`;
+  });
+
+  window.__toys = { ready, open, close: () => { if (dlg.open) dlg.close(); closePlay() }, filter };
+}
