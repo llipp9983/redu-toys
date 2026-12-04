@@ -46,9 +46,9 @@
     let h = '';
     if (w.video) h += `<video src="${esc(w.video)}" controls playsinline preload="metadata" poster="${esc(w.thumb)}"></video>`;
     if (w.videos?.length) h += `<div class="slides-wrap"><div class="slides vids" tabindex="0" aria-label="영상 넘겨 보기">${w.videos.map(v => `<figure><video src="${esc(v.src)}" poster="${esc(v.poster)}" controls playsinline preload="none"></video><figcaption>${esc(v.label)}</figcaption></figure>`).join('')}</div>
-      <div class="s-nav"><button type="button" data-step="-1" aria-label="이전 영상">이전</button><button type="button" data-step="1" aria-label="다음 영상">다음</button></div></div>`;
+      <div class="rail-bar"><button type="button" class="rail-btn" data-step="-1" aria-label="이전 영상"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail-track" aria-hidden="true"><span class="rail-thumb"></span></div><button type="button" class="rail-btn" data-step="1" aria-label="다음 영상"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
     if (w.slides?.length) h += `<div class="slides-wrap"><div class="slides" tabindex="0" aria-label="카드 넘겨 보기">${w.slides.map((s, i) => `<img src="${esc(s)}" alt="${esc(w.title)} ${i + 1}번째 카드" loading="lazy">`).join('')}</div>
-      <div class="s-nav"><button type="button" data-step="-1" aria-label="이전 카드">이전</button><button type="button" data-step="1" aria-label="다음 카드">다음</button></div></div>`;
+      <div class="rail-bar"><button type="button" class="rail-btn" data-step="-1" aria-label="이전 카드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail-track" aria-hidden="true"><span class="rail-thumb"></span></div><button type="button" class="rail-btn" data-step="1" aria-label="다음 카드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
     if (w.type === 'game') h += `<img class="d-thumb" src="${esc(w.thumb)}" alt="${esc(w.title)} 게임 화면"><button type="button" class="btn btn-play" data-open="${esc(w.id)}">지금 플레이</button>`;
     return h;
   }
@@ -58,9 +58,9 @@
     $('.d-meta', dlg).innerHTML = `${chip(w.category)}<span>${esc(w.series)} ${esc(w.no)}</span><span>${esc(fmtDate(w.date))}</span>`;
     $('#d-title').textContent = w.title;
     $('.d-sum', dlg).textContent = w.summary;
-    $('.d-media', dlg).innerHTML = mediaHTML(w);
+    $('.d-media', dlg).innerHTML = mediaHTML(w); requestAnimationFrame(syncAll);
     $('.d-links', dlg).innerHTML = (w.links || []).map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('') +
-      `<a class="d-ig" href="${esc(w.instagram)}" target="_blank" rel="noopener">인스타그램에서 보기</a>`;
+      `<a class="d-ig" href="${esc(w.instagram)}" target="_blank" rel="noopener"><svg class="ig" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="5.5"/><circle cx="12" cy="12" r="4.2"/><circle class="ig-dot" cx="17.3" cy="6.7" r="1.2"/></svg>인스타그램에서 보기</a>`;
     if (!dlg.open) dlg.showModal();
     dlg.scrollTop = 0;
   }
@@ -142,8 +142,10 @@
     const o = e.target.closest('[data-open]'); if (o) { open(o.dataset.open); return }
     const cat = e.target.closest('.cats button, .tabs button');
     if (cat) { filter(cat.dataset.cat); if (cat.closest('.cats')) $('#toybox').scrollIntoView({ behavior: behavior() }) }
-    const step = e.target.closest('.s-nav button');
-    if (step) { const r = $('.slides', dlg); r.scrollBy({ left: Math.sign(+step.dataset.step) * r.clientWidth * .8, behavior: behavior() }) }
+    const step = e.target.closest('.rail-btn');
+    if (step) { const r = railOf(step); r.scrollBy({ left: Math.sign(+step.dataset.step) * r.clientWidth * .8, behavior: behavior() }) }
+    const tr = e.target.closest('.rail-track');
+    if (tr) { const r = railOf(tr), b = tr.getBoundingClientRect(); r.scrollTo({ left: (e.clientX - b.left) / b.width * (r.scrollWidth - r.clientWidth), behavior: behavior() }) }
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && !play.hidden) { e.preventDefault(); closePlay() }
@@ -153,6 +155,20 @@
   $('.d-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });   // backdrop click
   // close fires as a task, after route()/showPlay() return, so silent closes are marked on the dialog
+  // rails: native scrollbar hidden; a toy-style track and arrows below follow the scroll position
+  const railOf = el => el.closest('.rail-bar').previousElementSibling;
+  function syncRail(r) {
+    const bar = r?.nextElementSibling; if (!bar?.classList.contains('rail-bar')) return;
+    const max = r.scrollWidth - r.clientWidth, w = Math.min(1, r.clientWidth / r.scrollWidth), k = max > 0 ? r.scrollLeft / max : 0;
+    const th = $('.rail-thumb', bar); th.style.width = (w * 100) + '%'; th.style.left = (k * (1 - w) * 100) + '%';
+    const [p, n] = $$('.rail-btn', bar); p.disabled = k < .01; n.disabled = k > .99; bar.hidden = max <= 1;
+  }
+  const syncAll = () => $$('.intro-rail, .slides').forEach(syncRail);
+  const isRail = t => t?.classList && (t.classList.contains('intro-rail') || t.classList.contains('slides'));
+  document.addEventListener('scroll', e => { if (isRail(e.target)) syncRail(e.target) }, true);
+  document.addEventListener('load', e => { if (e.target.tagName === 'IMG' || e.target.tagName === 'VIDEO') syncRail(e.target.closest('.intro-rail, .slides')) }, true);
+  addEventListener('resize', syncAll); addEventListener('load', syncAll); syncAll();
+
   // one video at a time in a video strip
   dlg.addEventListener('play', e => $$('video', dlg).forEach(v => { if (v !== e.target) v.pause() }), true);
   dlg.addEventListener('close', () => { $('.d-media', dlg).innerHTML = ''; if (dlg.dataset.silent) delete dlg.dataset.silent; else leave() });
