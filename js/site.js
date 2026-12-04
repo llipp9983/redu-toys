@@ -45,6 +45,8 @@
   function mediaHTML(w) {
     let h = '';
     if (w.video) h += `<video src="${esc(w.video)}" controls playsinline preload="metadata" poster="${esc(w.thumb)}"></video>`;
+    if (w.videos?.length) h += `<div class="slides-wrap"><div class="slides vids" tabindex="0" aria-label="영상 넘겨 보기">${w.videos.map(v => `<figure><video src="${esc(v.src)}" poster="${esc(v.poster)}" controls playsinline preload="none"></video><figcaption>${esc(v.label)}</figcaption></figure>`).join('')}</div>
+      <div class="s-nav"><button type="button" data-step="-1" aria-label="이전 영상">이전</button><button type="button" data-step="1" aria-label="다음 영상">다음</button></div></div>`;
     if (w.slides?.length) h += `<div class="slides-wrap"><div class="slides" tabindex="0" aria-label="카드 넘겨 보기">${w.slides.map((s, i) => `<img src="${esc(s)}" alt="${esc(w.title)} ${i + 1}번째 카드" loading="lazy">`).join('')}</div>
       <div class="s-nav"><button type="button" data-step="-1" aria-label="이전 카드">이전</button><button type="button" data-step="1" aria-label="다음 카드">다음</button></div></div>`;
     if (w.type === 'game') h += `<img class="d-thumb" src="${esc(w.thumb)}" alt="${esc(w.title)} 게임 화면"><button type="button" class="btn btn-play" data-open="${esc(w.id)}">지금 플레이</button>`;
@@ -151,6 +153,8 @@
   $('.d-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });   // backdrop click
   // close fires as a task, after route()/showPlay() return, so silent closes are marked on the dialog
+  // one video at a time in a video strip
+  dlg.addEventListener('play', e => $$('video', dlg).forEach(v => { if (v !== e.target) v.pause() }), true);
   dlg.addEventListener('close', () => { $('.d-media', dlg).innerHTML = ''; if (dlg.dataset.silent) delete dlg.dataset.silent; else leave() });
   $('.pb-close').addEventListener('click', () => closePlay());
   $('.pb-full').addEventListener('click', async () => { try { await $('.play-stage iframe')?.requestFullscreen() } catch { } });

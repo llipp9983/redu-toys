@@ -146,6 +146,9 @@ h1 .h1-ko{display:block;margin-top:10px;font-size:clamp(28px,3.4vw,40px);color:v
 .slides-wrap{position:relative}
 .slides{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px}
 .slides img{flex:0 0 min(82%,380px);scroll-snap-align:center;border-radius:14px;border:2.5px solid var(--line)}
+.vids figure{flex:0 0 min(72%,300px);margin:0;scroll-snap-align:center}
+.d-media .vids video{width:100%;height:auto;aspect-ratio:9/16;border-radius:14px}
+.vids figcaption{margin-top:8px;text-align:center;font-family:var(--display);font-size:16px;color:var(--navy)}
 .s-nav{display:flex;gap:10px;justify-content:flex-end;margin-top:6px}
 .s-nav button{min-width:44px;min-height:44px;border:3px solid var(--navy);border-radius:12px;background:var(--cream);color:var(--navy);font-family:var(--display);font-size:16px;cursor:pointer;padding:0 14px}
 .d-links{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
