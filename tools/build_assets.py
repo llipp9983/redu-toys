@@ -47,8 +47,12 @@ for p in sorted((EXT / '02_Labels_Badges').glob('*.png')):
     webp(p, BRAND / f'lb-{slug(p.name)}.webp', (360, 360))
 for i, p in enumerate(sorted((FIX / '05_레두_소개_카드뉴스').glob('*.png')), 1):
     webp(p, BRAND / f'intro-{i:02d}.webp', (720, 900))
-fav = Image.open(logo / '04_R_Symbol_v2_repaired.png').convert('RGBA')
-fav = fav.crop(fav.getchannel('A').getbbox()); fav.thumbnail((64, 64), Image.LANCZOS); fav.save(ROOT / 'favicon.png')
+# favicon = Redu's face from the header (home button) logo
+fav = Image.open(BRAND / 'logo-horizontal.webp').convert('RGBA').crop((0, 0, 230, 234))
+sq = Image.new('RGBA', (234, 234), (0, 0, 0, 0)); sq.paste(fav, (2, 0))
+sq.resize((64, 64), Image.LANCZOS).save(ROOT / 'favicon.png')
+touch = Image.new('RGBA', (180, 180), (255, 246, 230, 255)); touch.alpha_composite(sq.resize((180, 180), Image.LANCZOS))
+touch.convert('RGB').save(ROOT / 'apple-touch-icon.png')
 
 # works
 lab = WORKS / 'redu-lab-001'
