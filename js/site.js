@@ -50,6 +50,8 @@
     if (w.slides?.length) h += `<div class="slides-wrap"><div class="slides" tabindex="0" aria-label="카드 넘겨 보기">${w.slides.map((s, i) => `<img src="${esc(s)}" alt="${esc(w.title)} ${i + 1}번째 카드" loading="lazy">`).join('')}</div>
       <div class="rail-bar"><button type="button" class="rail-btn" data-step="-1" aria-label="이전 카드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><div class="rail-track" aria-hidden="true"><span class="rail-thumb"></span></div><button type="button" class="rail-btn" data-step="1" aria-label="다음 카드"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></div>`;
     if (w.type === 'game') h += `<img class="d-thumb" src="${esc(w.thumb)}" alt="${esc(w.title)} 게임 화면"><button type="button" class="btn btn-play" data-open="${esc(w.id)}">지금 플레이</button>`;
+    if (w.prompt) h += `<section class="d-prompt" aria-labelledby="dp-title"><div class="dp-head"><h3 id="dp-title">${esc(w.prompt.title)}</h3><button type="button" class="dp-copy" data-copy="${esc(w.id)}">프롬프트 복사</button></div>
+      ${w.prompt.sections.map(s => `<h4>${esc(s.h)}</h4><p>${esc(s.t)}</p>`).join('')}</section>`;
     return h;
   }
 
@@ -154,6 +156,18 @@
   });
   $('.d-close').addEventListener('click', () => dlg.close());
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close() });   // backdrop click
+  dlg.addEventListener('click', async e => {
+    const b = e.target.closest('.dp-copy'); if (!b) return;
+    const p = works.find(w => w.id === b.dataset.copy).prompt;
+    const text = [p.title, ...p.sections.map(s => `${s.h}\n${s.t}`)].join('\n\n');
+    const fallback = () => {   // older browsers, or when the clipboard permission is refused
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', ''); ta.style.cssText = 'position:fixed;opacity:0';
+      b.after(ta); ta.select(); const ok = document.execCommand('copy'); ta.remove(); return ok;
+    };
+    let ok; try { await navigator.clipboard.writeText(text); ok = true } catch { ok = fallback() }
+    b.textContent = ok ? '복사했어요 ✓' : '복사가 막혔어요. 직접 선택해 주세요';
+    setTimeout(() => { b.textContent = '프롬프트 복사' }, 2000);
+  });
   // close fires as a task, after route()/showPlay() return, so silent closes are marked on the dialog
   // rails: native scrollbar hidden; a toy-style track and arrows below follow the scroll position
   const railOf = el => el.closest('.rail-bar').previousElementSibling;
