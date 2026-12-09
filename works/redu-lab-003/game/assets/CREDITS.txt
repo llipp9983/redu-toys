@@ -1,0 +1,28 @@
+LAST CART 3D — Third-party asset credits
+
+Food Kit 2.0 by Kenney
+https://kenney.nl/assets/food-kit
+Downloaded from the creator's OpenGameArt distribution:
+https://opengameart.org/content/food-kit
+Models: candy-bar-wrapper, carton, apple, watermelon, bread, burger, banana
+Texture: Models/GLB format/Textures/colormap.png
+License: Creative Commons Zero (CC0 1.0)
+See licenses/food-CC0.txt
+
+Furniture Pack 1.0 by Kenney
+https://kenney.nl/assets/furniture-kit
+Downloaded from the creator's OpenGameArt distribution:
+https://opengameart.org/content/furniture-kit
+Models: televisionModern, kitchenCoffeeMachine, bookcaseOpen,
+kitchenFridge, pottedPlant. Original OBJ and MTL files included.
+License: Creative Commons Zero (CC0 1.0)
+See licenses/furniture-CC0.txt
+
+Three.js r170 — MIT license
+https://threejs.org/
+https://github.com/mrdoob/three.js/blob/r170/LICENSE
+Local copies of three.module.js, GLTFLoader, OBJLoader, MTLLoader,
+BufferGeometryUtils. See licenses/three-MIT.txt.
+
+Store architecture, shelving, cart, signage and floor textures are custom game code.
+No external runtime asset CDNs. All models, textures, and libraries served locally.
