@@ -232,3 +232,18 @@ h1 .h1-ko{display:block;margin-top:10px;font-size:clamp(28px,3.4vw,40px);color:v
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .reveal{opacity:1;translate:none}
 }
+/* download box (a work with a "download" field) */
+.d-dl{background:var(--yellow);color:var(--navy);border:3px solid var(--navy);border-radius:22px;padding:20px clamp(16px,3vw,26px);box-shadow:0 6px 0 var(--navy);margin-bottom:20px}
+.dl-head{display:flex;align-items:center;gap:14px}
+.dl-head img{width:64px;height:auto;flex:none}
+.dl-head h3{margin:0;word-break:keep-all;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.2}
+.dl-head p{margin:2px 0 0;font-size:14px;font-weight:700}
+.btn-dl{width:100%;margin:16px 0 4px;background:var(--orange);color:var(--cream);white-space:nowrap;padding-inline:12px;font-size:clamp(17px,4.8vw,20px)}
+.dl-pc{margin:8px 0 0;font-size:13px;font-weight:700;text-align:center}
+.btn-dl::before{content:"";width:16px;height:16px;margin-right:10px;background:currentColor;clip-path:polygon(35% 0,65% 0,65% 45%,90% 45%,50% 85%,10% 45%,35% 45%);flex:none}
+.dl-steps{margin:14px 0 0;padding-left:1.3em;font-size:15px;line-height:1.6}
+.dl-steps li{margin:4px 0}
+.dl-safe{margin:12px 0 0;font-size:14px;font-weight:700;background:var(--cream);border:2px solid var(--navy);border-radius:12px;padding:8px 12px}
+.dl-sha{margin-top:10px;font-size:13px}
+.dl-sha summary{cursor:pointer;font-weight:700}
+.dl-sha code{display:block;margin-top:6px;word-break:break-all;font-size:12px;background:var(--cream);border-radius:8px;padding:6px 8px}
