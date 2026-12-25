@@ -45,11 +45,11 @@
   function mediaHTML(w) {
     let h = '';
     if (w.download) { const d = w.download; h += `<section class="d-dl" aria-labelledby="dl-title">
-      <div class="dl-head"><img src="assets/brand/redu-front.webp" alt=""><div><h3 id="dl-title">무료로 받아서 바로 써 보세요</h3><p>${esc(d.os)} · 설치 없이 실행 · v${esc(d.version)} · ${esc(d.size)}</p></div></div>
+      <div class="dl-head"><img src="assets/brand/redu-front.webp" alt=""><div><h3 id="dl-title">${esc(d.head || '무료로 받아서 바로 써 보세요')}</h3><p>${esc(d.os)} · 설치 없이 실행 · v${esc(d.version)} · ${esc(d.size)}</p></div></div>
       <a class="btn btn-dl" href="${esc(d.url)}" download="${esc(d.file)}">${esc(d.label)}</a>
       <p class="dl-pc">휴대폰에서는 실행되지 않아요. PC에서 이 페이지를 열어 받아 주세요.</p>
-      <ol class="dl-steps"><li>받은 <b>${esc(d.file)}</b> 파일을 더블클릭해요.</li><li>파란 창 <b>"Windows의 PC 보호"</b>가 뜨면 <b>추가 정보 → 실행</b>을 눌러요. 개인이 만든 새 프로그램이라 처음에 한 번 보이는 안내예요.</li><li>정리할 폴더를 창에 끌어다 놓으면 끝!</li></ol>
-      <p class="dl-safe">인터넷 연결 없이 내 PC에서만 동작하고, 파일을 외부로 보내지 않아요. 파일은 지우지 않고 옮기기만 해요.</p>
+      <ol class="dl-steps"><li>${d.first ? esc(d.first) : `받은 <b>${esc(d.file)}</b> 파일을 더블클릭해요.`}</li><li>파란 창 <b>"Windows의 PC 보호"</b>가 뜨면 <b>추가 정보 → 실행</b>을 눌러요. ${esc(d.what || '개인이 만든 새 프로그램')}이라 처음에 한 번 보이는 안내예요.</li><li>${esc(d.last || '정리할 폴더를 창에 끌어다 놓으면 끝!')}</li></ol>
+      <p class="dl-safe">${esc(d.safe || '인터넷 연결 없이 내 PC에서만 동작하고, 파일을 외부로 보내지 않아요. 파일은 지우지 않고 옮기기만 해요.')}</p>
       <details class="dl-sha"><summary>파일 확인값 (SHA-256)</summary><code>${esc(d.sha256)}</code></details>
     </section>` }
     if (w.video) h += `<video src="${esc(w.video)}" controls playsinline preload="metadata" poster="${esc(w.thumb)}"></video>`;
